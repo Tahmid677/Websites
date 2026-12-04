@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Learner Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", sans-serif;
+            min-height: 100vh;
+            color: white;
+            background:
+                radial-gradient(circle at 10% 10%, #7c3aed 0, transparent 35%),
+                radial-gradient(circle at 90% 20%, #06b6d4 0, transparent 30%),
+                linear-gradient(135deg, #090b22, #151038, #071b32);
+            padding: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            font-size: clamp(2.3rem, 6vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff5cf4, #8b5cf6, #38e8ff);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        header p {
+            color: #c4c9e8;
+            margin-top: 12px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat,
+        .panel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 22px;
+            padding: 22px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat h2 {
+            color: #38e8ff;
+            font-size: 2rem;
+        }
+
+        .stat p {
+            color: #c4c9e8;
+            margin-top: 5px;
+        }
+
+        .panel {
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-bottom: 18px;
+            font-size: 1.5rem;
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .subject {
+            padding: 22px;
+            border-radius: 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .subject:hover {
+            transform: translateY(-7px) scale(1.03);
+            border-color: white;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.15);
+        }
+
+        .subject span {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .math {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        }
+
+        .science {
+            background: linear-gradient(135deg, #059669, #06b6d4);
+        }
+
+        .history {
+            background: linear-gradient(135deg, #ea580c, #db2777);
+        }
+
+        .english {
+            background: linear-gradient(135deg, #2563eb, #9333ea);
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, #ff5cf4, #7c3aed, #2563eb);
+            border-radius: 25px;
+            padding: 35px 20px;
+            text-align: center;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .flashcard h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .flashcard p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 14px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            filter: brightness(1.15);
+        }
+
+        .primary {
+            background: linear-gradient(90deg, #ff5cf4, #8b5cf6);
+            color: white;
+        }
+
+        .secondary {
+            background: #1e293b;
+            color: white;
+            border: 1px solid #64748b;
+        }
+
+        .progress {
+            height: 12px;
+            background: #26314c;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38e8ff, #a855f7, #ff5cf4);
+            transition: width 0.4s;
+        }
+
+        #message {
+            color: #38e8ff;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: #929bbd;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>VISUAL LEARNER STUDIO</h1>
+        <p>Learn smarter. See brighter. Achieve more. 🚀</p>
+    </header>
+
+    <div class="container">
+
+        <section class="stats">
+            <div class="stat">
+                <h2 id="points">0</h2>
+                <p>⭐ Learning Points</p>
+            </div>
+            <div class="stat">
+                <h2 id="cards">0</h2>
+                <p>🧠 Cards Studied</p>
+            </div>
+            <div class="stat">
+                <h2 id="percent">0%</h2>
+                <p>📈 Progress</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>🎨 Choose Your Subject</h2>
+            <div class="subjects">
+                <div class="subject math" onclick="chooseSubject('math')">
+                    <span>📐</span>Mathematics
+                </div>
+                <div class="subject science" onclick="chooseSubject('science')">
+                    <span>🧪</span>Science
+                </div>
+                <div class="subject history" onclick="chooseSubject('history')">
+                    <span>🏛️</span>History
+                </div>
+                <div class="subject english" onclick="chooseSubject('english')">
+                    <span>📚</span>English
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>🃏 Interactive Flashcards</h2>
+
+            <div class="flashcard" onclick="flipCard()">
+                <h3 id="question">Welcome to your learning journey!</h3>
+                <p id="answer">Choose a subject above to begin.</p>
+            </div>
+
+            <div class="buttons">
+                <button class="primary" onclick="nextCard()">
+                    Next Card ➜
+                </button>
+                <button class="secondary" onclick="flipCard()">
+                    Flip Card 🔄
+                </button>
+            </div>
+
+            <p id="message">Select a subject to start learning.</p>
+        </section>
+
+        <section class="panel">
+            <h2>📊 Your Learning Progress</h2>
+            <p>Keep studying to fill your progress bar!</p>
+            <div class="progress">
+                <div class="progress-bar" id="bar"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        Made for curious minds ✨ Keep learning every day!
+    </footer>
+
+    <script>
+        const lessons = {
+            math: [
+                ["What is 12 × 8?", "12 × 8 = 96"],
+                ["What is the area of a triangle?", "Area = ½ × base × height"],
+                ["What is a prime number?", "A number greater than 1 with exactly two factors."]
+            ],
+            science: [
+                ["What is the powerhouse of the cell?", "The mitochondrion produces most of the cell's usable energy."],
+                ["What is photosynthesis?", "Plants use sunlight, water and carbon dioxide to make glucose and oxygen."],
+                ["What is the chemical formula of water?", "H₂O — two hydrogen atoms and one oxygen atom."]
+            ],
+            history: [
+                ["When did World War II end?", "World War II ended in 1945."],
+                ["Where did ancient Egyptian civilisation develop?", "Along the Nile River in northeastern Africa."],
+                ["What was the Renaissance?", "A period of renewed interest in art, science and classical learning."]
+            ],
+            english: [
+                ["What is a metaphor?", "A figure of speech that describes one thing as another."],
+                ["What is a synonym?", "A word with the same or similar meaning as another word."],
+                ["What is a noun?", "A word that names a person, place, thing or idea."]
+            ]
+        };
+
+        let subject = "";
+        let index = 0;
+        let flipped = false;
+        let points = 0;
+        let studied = 0;
+
+        function chooseSubject(name) {
+            subject = name;
+            index = 0;
+            flipped = false;
+            showCard();
+        }
+
+        function showCard() {
+            if (!subject) return;
+
+            const card = lessons[subject][index];
+            document.getElementById("question").textContent = card[0];
+            document.getElementById("answer").textContent =
+                "Tap the card to reveal the answer!";
+            document.getElementById("message").textContent =
+                subject.toUpperCase() + " • Card " + (index + 1);
+        }
+
+        function flipCard() {
+            if (!subject) return;
+
+            flipped = !flipped;
+            const card = lessons[subject][index];
+
+            document.getElementById("answer").textContent =
+                flipped ? card[1] : "Tap the card to reveal the answer!";
+
+            if (flipped) {
+                studied++;
+                points += 10;
+                updateStats();
+                document.getElementById("message").textContent =
+                    "Great work! +10 learning points 🌟";
+            }
+        }
+
+        function nextCard() {
+            if (!subject) {
+                document.getElementById("message").textContent =
+                    "Choose a subject first!";
+                return;
+            }
+
+            index = (index + 1) % lessons[subject].length;
+            flipped = false;
+            showCard();
+        }
+
+        function updateStats() {
+            document.getElementById("points").textContent = points;
+            document.getElementById("cards").textContent = studied;
+
+            const progress = Math.min(studied * 10, 100);
+            document.getElementById("percent").textContent = progress + "%";
+            document.getElementById("bar").style.width = progress + "%";
+        }
+    </script>
+
+</body>
+
+</html>

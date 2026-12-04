@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> QuizOthon</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #080b1d;
+            --card: #151a35;
+            --text: #ffffff;
+            --muted: #a5afd0;
+            --purple: #9b5cff;
+            --cyan: #38dcff;
+            --pink: #ff58b7;
+            --orange: #ffad52;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at top left, #38165d, transparent 35%),
+                radial-gradient(circle at top right, #103d58, transparent 30%);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 6%;
+            border-bottom: 1px solid #ffffff15;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--purple), var(--cyan));
+            color: transparent;
+            background-clip: text;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        nav button:hover {
+            color: var(--cyan);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 20px;
+        }
+
+        .hero {
+            padding: 50px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #9b5cff44, #38dcff15);
+            border: 1px solid #ffffff15;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-size: clamp(35px, 6vw, 65px);
+            line-height: 1.1;
+            margin: 15px 0;
+        }
+
+        .gradient {
+            background: linear-gradient(90deg, var(--purple), var(--cyan), var(--pink));
+            color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 550px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .btn {
+            background: linear-gradient(100deg, var(--purple), var(--pink));
+            border: none;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px #9b5cff55;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat,
+        .subject,
+        .panel {
+            background: #151a35dd;
+            border: 1px solid #ffffff12;
+            border-radius: 20px;
+            padding: 22px;
+        }
+
+        .stat p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .stat h2 {
+            font-size: 30px;
+            margin-top: 10px;
+        }
+
+        h2.section-title {
+            margin: 35px 0 18px;
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .subject {
+            cursor: pointer;
+            transition: .25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject:hover {
+            transform: translateY(-5px);
+            border-color: var(--purple);
+        }
+
+        .subject .icon {
+            font-size: 35px;
+        }
+
+        .subject h3 {
+            margin: 15px 0 8px;
+        }
+
+        .subject p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .progress {
+            height: 7px;
+            background: #ffffff15;
+            border-radius: 20px;
+            margin-top: 18px;
+            overflow: hidden;
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple), var(--cyan));
+            border-radius: 20px;
+        }
+
+        .panel {
+            margin-top: 25px;
+        }
+
+        .panel h2 {
+            margin-bottom: 15px;
+        }
+
+        #content {
+            display: none;
+        }
+
+        #content.active {
+            display: block;
+        }
+
+        #dashboard.hidden {
+            display: none;
+        }
+
+        input {
+            background: #080b1d;
+            border: 1px solid #ffffff22;
+            padding: 13px;
+            border-radius: 12px;
+            color: white;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .answer {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 10px 0;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #ffffff20;
+            background: #202747;
+            color: white;
+            cursor: pointer;
+        }
+
+        .answer:hover {
+            border-color: var(--cyan);
+        }
+
+        #feedback {
+            margin: 15px 0;
+            color: var(--cyan);
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, #9b5cff33, #38dcff22);
+            border: 1px solid #ffffff20;
+            padding: 45px 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 23px;
+            cursor: pointer;
+            margin: 20px 0;
+            min-height: 150px;
+            display: grid;
+            place-items: center;
+        }
+
+        .timer {
+            font-size: 60px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--cyan);
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media(max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .subjects {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            nav {
+                gap: 10px;
+            }
+
+            nav button {
+                font-size: 12px;
+            }
+
+            .hero {
+                padding: 30px;
+            }
+        }
+
+        @media(max-width: 500px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .subjects {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">✦UltimateGuide</div>
+
+        <nav>
+            <button onclick="home()">Home</button>
+            <button onclick="showQuiz()">Quiz</button>
+            <button onclick="showCards()">Flashcards</button>
+            <button onclick="showTimer()">Timer</button>
+        </nav>
+    </header>
+
+    <main>
+
+        <section id="dashboard">
+
+            <div class="hero">
+                <p style="color:var(--cyan);font-weight:bold">
+                    YOUR LEARNING UNIVERSE ✦
+                </p>
+
+                <h1>
+                    LEARN IT.<br>
+                    <span class="gradient">SEE IT. MASTER IT.</span>
+                </h1>
+
+                <p>
+                    Turn difficult subjects into visual learning experiences.
+                    Explore ideas, connect concepts, and make every study session count.
+                </p>
+
+                <button class="btn" onclick="document.getElementById('subjects').scrollIntoView({behavior:'smooth'})">
+                    Start Learning →
+                </button>
+            </div>
+
+            <h2>Welcome back, Student 👋</h2>
+
+            <div class="stats">
+                <div class="stat">
+                    <p>Study time</p>
+                    <h2 id="studyTime">0m</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Activities</p>
+                    <h2 id="activities">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Quiz score</p>
+                    <h2 id="score">—</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Learning XP</p>
+                    <h2 id="xp">0</h2>
+                </div>
+            </div>
+
+            <h2 class="section-title" id="subjects">Explore your subjects</h2>
+
+            <div class="subjects">
+
+                <div class="subject" onclick="openSubject('Mathematics')">
+                    <div class="icon">➗</div>
+                    <h3>Mathematics</h3>
+                    <p>Algebra · Geometry · Fractions</p>
+                    <div class="progress"><span style="width:35%"></span></div>
+                </div>
+
+                <div class="subject" onclick="openSubject('Science')">
+                    <div class="icon">🧪</div>
+                    <h3>Science</h3>
+                    <p>Biology · Chemistry · Physics</p>
+                    <div class="progress"><span style="width:50%"></span></div>
+                </div>
+
+                <div class="subject" onclick="openSubject('English')">
+                    <div class="icon">📚</div>
+                    <h3>English</h3>
+                    <p>Writing · Grammar · Literature</p>
+                    <div class="progress"><span style="width:25%"></span></div>
+                </div>
+
+                <div class="subject" onclick="openSubject('Arabic')">
+                    <div class="icon">🪶</div>
+                    <h3>Arabic</h3>
+                    <p>Vocabulary · Reading · Grammar</p>
+                    <div class="progress"><span style="width:20%"></span></div>
+                </div>
+
+                <div class="subject" onclick="openSubject('Geography')">
+                    <div class="icon">🌍</div>
+                    <h3>Geography</h3>
+                    <p>Maps · Climate · Earth</p>
+                    <div class="progress"><span style="width:40%"></span></div>
+                </div>
+
+                <div class="subject" onclick="openSubject('History')">
+                    <div class="icon">🏛️</div>
+                    <h3>History</h3>
+                    <p>Civilizations · Events</p>
+                    <div class="progress"><span style="width:15%"></span></div>
+                </div>
+
+                <div class="subject" onclick="openSubject('Computer Science')">
+                    <div class="icon">💻</div>
+                    <h3>Computer Science</h3>
+                    <p>Coding · Logic · Technology</p>
+                    <div class="progress"><span style="width:60%"></span></div>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h2>✨ Daily Challenge</h2>
+                <p>What is 25% of 80?</p>
+                <button class="btn" onclick="dailyChallenge()">Answer challenge</button>
+                <p id="challengeResult" style="margin-top:15px"></p>
+            </div>
+
+        </section>
+
+        <section id="content">
+            <button class="btn" onclick="home()">← Back to dashboard</button>
+            <div class="panel" id="contentArea"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        VISUAL LEARNER STUDIO · Learn differently. Think visually. ✦
+    </footer>
+
+    <script>
+        let data = JSON.parse(localStorage.getItem("vlsData")) || {
+            activities: 0,
+            xp: 0,
+            studySeconds: 0,
+            scores: []
+        };
+
+        function save() {
+            localStorage.setItem("vlsData", JSON.stringify(data));
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById("activities").textContent = data.activities;
+            document.getElementById("xp").textContent = data.xp;
+
+            document.getElementById("studyTime").textContent =
+                Math.floor(data.studySeconds / 60) + "m";
+
+            document.getElementById("score").textContent =
+                data.scores.length
+                    ? Math.round(data.scores.reduce((a, b) => a + b, 0) / data.scores.length) + "%"
+                    : "—";
+        }
+
+        function activity(points = 25) {
+            data.activities++;
+            data.xp += points;
+            save();
+        }
+
+        function home() {
+            document.getElementById("dashboard").classList.remove("hidden");
+            document.getElementById("content").classList.remove("active");
+        }
+
+        function openSubject(subject) {
+            document.getElementById("dashboard").classList.add("hidden");
+            document.getElementById("content").classList.add("active");
+
+            document.getElementById("contentArea").innerHTML = `
+    <h1>${subject}</h1>
+    <p style="color:var(--muted);margin:15px 0">
+      Welcome to your ${subject} learning space!
+    </p>
+
+    <h2>Learning activities</h2>
+
+    <button class="btn" onclick="showQuiz()">Practice quiz</button>
+    <button class="btn" onclick="showCards()">Flashcards</button>
+    <button class="btn" onclick="showTimer()">Study timer</button>
+  `;
+
+            activity(10);
+        }
+
+        function dailyChallenge() {
+            document.getElementById("challengeResult").textContent =
+                "Correct answer: 20! 🎉";
+
+            activity(15);
+        }
+
+        const questions = [
+            {
+                q: "What is 8 × 7?",
+                answers: ["54", "56", "64", "48"],
+                correct: 1
+            },
+            {
+                q: "Which planet is known as the Red Planet?",
+                answers: ["Venus", "Mars", "Jupiter", "Mercury"],
+                correct: 1
+            },
+            {
+                q: "What is the area of a rectangle?",
+                answers: [
+                    "Length + width",
+                    "Length × width",
+                    "Length ÷ width",
+                    "Length − width"
+                ],
+                correct: 1
+            }
+        ];
+
+        let questionIndex = 0;
+        let quizScore = 0;
+
+        function showQuiz() {
+            questionIndex = 0;
+            quizScore = 0;
+            drawQuestion();
+        }
+
+        function drawQuestion() {
+            document.getElementById("dashboard").classList.add("hidden");
+            document.getElementById("content").classList.add("active");
+
+            const area = document.getElementById("contentArea");
+
+            if (questionIndex >= questions.length) {
+                const percent = Math.round(quizScore / questions.length * 100);
+
+                area.innerHTML = `
+      <h1>Quiz complete! 🎉</h1>
+      <h2>${quizScore} / ${questions.length}</h2>
+      <p>You scored ${percent}%</p>
+      <br>
+      <button class="btn" onclick="showQuiz()">Try again</button>
+    `;
+
+                data.scores.push(percent);
+                activity(30);
+                save();
+                return;
+            }
+
+            const q = questions[questionIndex];
+
+            area.innerHTML = `
+    <h2>Question ${questionIndex + 1} of ${questions.length}</h2>
+    <h3 style="margin:20px 0">${q.q}</h3>
+
+    ${q.answers.map((answer, index) => `
+      <button class="answer" onclick="checkAnswer(${index})">
+        ${answer}
+      </button>
+    `).join("")}
+
+    <p id="feedback"></p>
+  `;
+        }
+
+        function checkAnswer(index) {
+            const q = questions[questionIndex];
+            const feedback = document.getElementById("feedback");
+
+            if (index === q.correct) {
+                quizScore++;
+                feedback.textContent = "Correct! Great work ✨";
+            } else {
+                feedback.textContent = "Not quite! The correct answer is " + q.answers[q.correct];
+            }
+
+            document.querySelectorAll(".answer").forEach(button => {
+                button.disabled = true;
+            });
+
+            const next = document.createElement("button");
+            next.className = "btn";
+            next.textContent = "Next question →";
+            next.style.marginTop = "15px";
+            next.onclick = () => {
+                questionIndex++;
+                drawQuestion();
+            };
+
+            document.getElementById("contentArea").appendChild(next);
+        }
+
+        const flashcards = [
+            ["What is photosynthesis?", "The process plants use to make food using light."],
+            ["What is 3²?", "3 × 3 = 9"],
+            ["What is a noun?", "A word that names a person, place, thing or idea."],
+            ["What is evaporation?", "The change from liquid to gas."],
+            ["What is a variable in coding?", "A named place used to store a value."]
+        ];
+
+        let cardIndex = 0;
+        let cardFlipped = false;
+
+        function showCards() {
+            cardIndex = 0;
+            cardFlipped = false;
+            drawCard();
+        }
+
+        function drawCard() {
+            document.getElementById("dashboard").classList.add("hidden");
+            document.getElementById("content").classList.add("active");
+
+            const card = flashcards[cardIndex];
+
+            document.getElementById("contentArea").innerHTML = `
+    <h1>Flashcards 🃏</h1>
+
+    <div class="flashcard" onclick="flipCard()">
+      ${cardFlipped ? card[1] : card[0]}
+    </div>
+
+    <button class="btn" onclick="flipCard()">Flip card</button>
+    <button class="btn" onclick="nextCard()">Next →</button>
+
+    <p style="margin-top:15px;color:var(--muted)">
+      Card ${cardIndex + 1} of ${flashcards.length}
+    </p>
+  `;
+        }
+
+        function flipCard() {
+            cardFlipped = !cardFlipped;
+            drawCard();
+        }
+
+        function nextCard() {
+            cardIndex = (cardIndex + 1) % flashcards.length;
+            cardFlipped = false;
+            drawCard();
+
+            if (cardIndex === 0) activity(20);
+        }
+
+        let timer = 25 * 60;
+        let timerInterval = null;
+
+        function showTimer() {
+            document.getElementById("dashboard").classList.add("hidden");
+            document.getElementById("content").classList.add("active");
+
+            document.getElementById("contentArea").innerHTML = `
+    <h1>Study Timer ⏱️</h1>
+    <div class="timer" id="timerDisplay">25:00</div>
+
+    <button class="btn" onclick="startTimer()">Start</button>
+    <button class="btn" onclick="pauseTimer()">Pause</button>
+    <button class="btn" onclick="resetTimer()">Reset</button>
+  `;
+
+            updateTimer();
+        }
+
+        function updateTimer() {
+            const display = document.getElementById("timerDisplay");
+            if (!display) return;
+
+            const minutes = Math.floor(timer / 60);
+            const seconds = timer % 60;
+
+            display.textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+        }
+
+        function startTimer() {
+            if (timerInterval) return;
+
+            timerInterval = setInterval(() => {
+                if (timer > 0) {
+                    timer--;
+                    data.studySeconds++;
+                    updateTimer();
+
+                    if (timer % 60 === 0) save();
+                } else {
+                    pauseTimer();
+                    activity(40);
+                    alert("Focus session complete! Great work.");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            save();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timer = 25 * 60;
+            updateTimer();
+        }
+
+        function visualAI() {
+            document.getElementById("dashboard").classList.add("hidden");
+            document.getElementById("content").classList.add("active");
+
+            document.getElementById("contentArea").innerHTML = `
+    <h1>VISUAL AI ✨</h1>
+    <p style="color:var(--muted);margin:12px 0">
+      Demo assistant · No AI API connected
+    </p>
+
+    <input id="aiQuestion" placeholder="Ask a learning question...">
+
+    <button class="btn" onclick="askAI()">Ask Visual AI</button>
+
+    <div class="panel" id="aiAnswer"></div>
+  `;
+        }
+
+        function askAI() {
+            const question = document.getElementById("aiQuestion").value.trim();
+
+            if (!question) {
+                alert("Please enter a question.");
+                return;
+            }
+
+            document.getElementById("aiAnswer").textContent =
+                "Let's break it down! Start with the main idea, connect it to an example, and explain it in your own words. This is a demo response, not live AI.";
+
+            activity(10);
+        }
+
+        updateStats();
+    </script>
+
+</body>
+
+</html>\
